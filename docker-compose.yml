@@ -1,0 +1,42 @@
+version: '3.8'
+
+services:
+  watermark-bot:
+    build: .
+    container_name: watermark-remover-bot
+    restart: unless-stopped
+    
+    environment:
+      - BOT_TOKEN=${BOT_TOKEN}
+      - WATERMARK_WIDTH=${WATERMARK_WIDTH:-230}
+      - WATERMARK_HEIGHT=${WATERMARK_HEIGHT:-110}
+      - OFFSET_RIGHT=${OFFSET_RIGHT:-5}
+      - OFFSET_BOTTOM=${OFFSET_BOTTOM:-5}
+    
+    volumes:
+      # Кэш моделей (чтобы не скачивать каждый раз)
+      - model-cache:/home/botuser/.cache
+      # Логи (опционально)
+      - ./logs:/app/logs
+    
+    # Ограничение ресурсов
+    deploy:
+      resources:
+        limits:
+          cpus: '2.0'
+          memory: 4G
+        reservations:
+          cpus: '1.0'
+          memory: 2G
+    
+    # Healthcheck
+    healthcheck:
+      test: ["CMD", "python", "-c", "import sys; sys.exit(0)"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+volumes:
+  model-cache:
+    driver: local
