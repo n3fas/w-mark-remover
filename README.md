@@ -21,3 +21,6 @@ source .venv/bin/activate     # Linux
 
 # Установить зависимости
 uv pip install -r requirements.txt
+```
+### update 02.02.2026
+The watermark removal system has been redesigned. Now the bot recognizes the painted area and cleans it up.
